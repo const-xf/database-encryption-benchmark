@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:16
+    profiles: ['pg']
+    environment:
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+      POSTGRES_DB: bench
+    ports: ['5432:5432']
+    volumes:
+      - ${DATA_DIR}/pg:/var/lib/postgresql/data
+    cpus: '2'
+    mem_limit: 4g
+
+  mongo:
+    image: mongo:7
+    profiles: ['mongo']
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: bench
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    ports: ['27017:27017']
+    volumes:
+      - ${DATA_DIR}/mongo:/data/db
+    cpus: '2'
+    mem_limit: 4g
+
