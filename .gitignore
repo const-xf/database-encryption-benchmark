@@ -3,3 +3,4 @@ certs/
 .env
 .venv/
 __pycache__/
+keys/
