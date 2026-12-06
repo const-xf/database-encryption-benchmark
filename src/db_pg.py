@@ -1,8 +1,7 @@
 """PostgreSQL adapter.
 
 Offers simple operations (load, read by id, search by email, range query, insert,
-update, scan, sizes) so the workloads never contain SQL. The MongoDB adapter will
-offer the same operations, so one workload definition runs on both databases.
+update, scan, sizes) so the workloads never contain SQL. 
 
 The adapter stores and returns rows exactly as given. Encryption lives in codec.py.
 
