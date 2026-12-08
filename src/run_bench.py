@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Experiment runner. Run from ~/dbenc-paper with (.venv) active.
+"""Experiment runner. Run from ~/dbenc-dbms-paper with (.venv) active.
 
   python src/run_bench.py prepare [--quick]          load the datasets once (resumable)
   python src/run_bench.py run     [--quick] [...]    run the matrix, one CSV row per run (resumable)
@@ -67,7 +67,7 @@ def git_commit():
         c = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
         dirty = subprocess.run(["git", "status", "--porcelain", "src"], capture_output=True, text=True).stdout.strip()
         return c + ("+dirty" if dirty else "")
-    except Exception:  
+    except Exception: 
         return "unknown"
 
 
@@ -90,7 +90,7 @@ def conn_for(env, db, variant, size, tls):
         "db": db, "variant": variant, "host": HOST, "port": PORT[db],
         "password": env["PG_PASSWORD"] if db == "pg" else env["MONGO_PASSWORD"],
         "dbname": dbname_for(variant, size),
-        "sslmode": "require" if tls else "disable",
+        "sslmode": "verify-full" if tls else "disable",
         "tls": bool(tls),
         "tls_ca_file": os.path.join(ROOT, "certs", "server.crt") if tls else None,
     }
@@ -121,7 +121,7 @@ def start_db(env, db, volume, tls):
     compose(env, db, volume, tls, "up", "-d")
 
 
-def wait_ready(env, db, timeout=240):
+def wait_ready(env, db, tls=False, timeout=240):
     t0 = time.time()
     last = None
     while time.time() - t0 < timeout:
@@ -132,8 +132,9 @@ def wait_ready(env, db, timeout=240):
                                 dbname="postgres", connect_timeout=2).close()
             else:
                 import pymongo
+                kw = {"tls": True, "tlsCAFile": os.path.join(ROOT, "certs", "server.crt")} if tls else {}
                 c = pymongo.MongoClient(HOST, PORT["mongo"], username="bench", password=env["MONGO_PASSWORD"],
-                                        authSource="admin", serverSelectionTimeoutMS=2000)
+                                        authSource="admin", serverSelectionTimeoutMS=2000, **kw)
                 c.admin.command("ping")
                 c.close()
             return
@@ -176,7 +177,7 @@ def read_cgroup(path):
                     anon = int(v)
                 elif k == "shmem":
                     shmem = int(v)
-        return usage, anon + shmem          # excludes page cache
+        return usage, anon + shmem          # memory excludes page cache
     except Exception:  
         return None
 
@@ -256,7 +257,7 @@ def ensure_pg_database(env, name):
 
 
 def delete_inserted(conn, n):
-    """Remove rows added by insert workloads (id > n)"""
+    """Remove rows added by insert workloads (id > n) and vacuum, so every run starts from the same rows."""
     if conn["db"] == "pg":
         import psycopg
         with psycopg.connect(host=HOST, port=PORT["pg"], user="postgres", password=conn["password"],
@@ -366,7 +367,7 @@ def build_plan(args):
         cells = [c for c in cells if c[1] in args.workloads]
     runs = [(db, cfg, cell, rep) for db in args.dbs for cfg in args.configs
             for cell in cells for rep in range(1, args.reps + 1)]
-    random.Random(args.seed).shuffle(runs)       # randomised, reproducible order
+    random.Random(args.seed).shuffle(runs)       # randomised and reproducible order
     return runs
 
 
@@ -393,7 +394,7 @@ def execute(args, env, run, cg_cache):
         drop_caches()
         dropped = 1
     start_db(env, db, conf["volume"], conf["tls"])
-    wait_ready(env, db)
+    wait_ready(env, db, conf["tls"])
     conn = conn_for(env, db, conf["variant"], size, conf["tls"])
     cg = container_cgroup(env, db, conf["volume"], conf["tls"])
     if cg is None and not cg_cache.get("warned"):
@@ -420,7 +421,7 @@ def execute(args, env, run, cg_cache):
         if w in wl.INSERTS:
             try:
                 delete_inserted(conn, n)
-            except Exception as e: 
+            except Exception as e:  # noqa: BLE001
                 print(f"  WARNING: cleanup failed ({e!r}); rerun `prepare` before continuing")
 
     lat = Counter()
@@ -442,6 +443,7 @@ def execute(args, env, run, cg_cache):
 
 
 def cmd_run(args, env):
+    os.environ["PGSSLROOTCERT"] = os.path.join(ROOT, "certs", "server.crt")   # used by libpq for verify-full
     if "C1" in args.configs and not os.path.exists(TLS_FILE):
         sys.exit(f"C1 needs {TLS_FILE} (TLS settings not set up yet). Run with --configs C0 C2 C3 C4 for now.")
     for v in VOLUMES.values():

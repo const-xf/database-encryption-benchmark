@@ -1,0 +1,25 @@
+# Override for C1 (TLS in transit). Used together with docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.tls.yml --profile pg up -d
+# The key files are copied inside the container so the database user can read them
+# (a bind-mounted key owned by your host user would be rejected by PostgreSQL).
+services:
+  postgres:
+    volumes:
+      - ./certs:/certs:ro
+    entrypoint:
+      - bash
+      - -c
+      - |
+        install -o postgres -g postgres -m 600 /certs/server.key /tmp/server.key
+        install -o postgres -g postgres -m 644 /certs/server.crt /tmp/server.crt
+        exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tmp/server.crt -c ssl_key_file=/tmp/server.key -c ssl_min_protocol_version=TLSv1.3
+  mongo:
+    volumes:
+      - ./certs:/certs:ro
+    entrypoint:
+      - bash
+      - -c
+      - |
+        install -o mongodb -g mongodb -m 600 /certs/server.pem /tmp/server.pem
+        install -o mongodb -g mongodb -m 644 /certs/server.crt /tmp/ca.crt
+        exec docker-entrypoint.sh mongod --tlsMode requireTLS --tlsCertificateKeyFile /tmp/server.pem --tlsCAFile /tmp/ca.crt --tlsAllowConnectionsWithoutCertificates --tlsDisabledProtocols TLS1_0,TLS1_1,TLS1_2
