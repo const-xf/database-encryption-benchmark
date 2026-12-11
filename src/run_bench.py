@@ -5,7 +5,7 @@
   python src/run_bench.py run     [--quick] [...]    run the matrix, one CSV row per run (resumable)
 
 Both volumes must be mounted (./mount_volumes.sh) and the cache-drop helper
-installed (see notes) before `run`. DATA_DIR / passwords are read from .env;
+installed before `run`. DATA_DIR / passwords are read from .env;
 """
 import argparse
 import csv
@@ -45,7 +45,7 @@ RESULT_FIELDS = [
     "db", "config", "workload", "size", "clients", "rep", "ops", "errors", "duration_s",
     "throughput", "mean_ms", "p50_ms", "p95_ms", "p99_ms", "max_ms",
     "cpu_db_pct", "mem_db_mb", "cpu_client_pct", "mem_client_mb",
-    "unsupported", "latency_unit", "cache_dropped", "commit", "timestamp", "note"]
+    "unsupported", "latency_unit", "cache_dropped", "settle_s", "commit", "timestamp", "note"]
 LOAD_FIELDS = ["db", "volume", "variant", "size", "rows", "bulk_s", "load_s",
                "total_bytes", "table_bytes", "index_bytes", "commit", "timestamp"]
 
@@ -73,6 +73,11 @@ def git_commit():
 
 def append_csv(path, fields, row):
     new = not os.path.exists(path)
+    if not new:
+        with open(path, newline="") as f:
+            header = next(csv.reader(f), [])
+        if header != fields:
+            sys.exit(f"{path} has different columns from this version of the runner; use a new --out file")
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "a", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields)
@@ -146,6 +151,25 @@ def wait_ready(env, db, tls=False, timeout=240):
 
 def drop_caches():
     subprocess.run(DROP_CMD, check=True, capture_output=True)
+
+
+def settle_disk(min_wait, quiet_bytes=2 * 1024 * 1024, window=3.0, max_wait=120.0):
+    """Flush pending writes, then wait until the disks are quiet before the next run.
+
+    Write-heavy runs (W4-W6, W8, cleanup VACUUM) can leave the disk busy with
+    write-back after the containers stop, which slows the fsyncs of the next run.
+    Waits at least min_wait seconds, then until fewer than quiet_bytes are written
+    in one window, up to max_wait. Returns the seconds waited.
+    """
+    t0 = time.time()
+    os.sync()
+    while True:
+        before = psutil.disk_io_counters().write_bytes
+        time.sleep(window)
+        written = psutil.disk_io_counters().write_bytes - before
+        waited = time.time() - t0
+        if (waited >= min_wait and written < quiet_bytes) or waited >= max_wait:
+            return round(waited, 1)
 
 
 def container_cgroup(env, db, volume, tls):
@@ -389,6 +413,7 @@ def execute(args, env, run, cg_cache):
         return {**base, "unsupported": 1, "note": "not supported natively in this configuration"}
 
     stop_all(env)
+    settle_s = settle_disk(args.settle) if args.settle > 0 else 0
     dropped = 0
     if not args.no_dropcache:
         drop_caches()
@@ -439,7 +464,7 @@ def execute(args, env, run, cg_cache):
             "throughput": round(thr, 2), "mean_ms": mean, "p50_ms": ps[0.5], "p95_ms": ps[0.95],
             "p99_ms": ps[0.99], "max_ms": mx, **sampler.means(t0, t1), "unsupported": 0,
             "latency_unit": results[0].get("latency_unit", "per operation"),
-            "cache_dropped": dropped, "note": note}
+            "cache_dropped": dropped, "settle_s": settle_s, "note": note}
 
 
 def cmd_run(args, env):
@@ -493,6 +518,8 @@ def main():
             p.add_argument("--w5-batches", type=int, default=None)
             p.add_argument("--w7-scans", type=int, default=10)
             p.add_argument("--no-dropcache", action="store_true")
+            p.add_argument("--settle", type=float, default=None,
+                           help="minimum seconds to let the disks go quiet before each run (default 10, quick 0)")
             p.add_argument("--out")
             p.add_argument("--seed", type=int, default=2026)
     args = ap.parse_args()
@@ -503,11 +530,12 @@ def main():
         args.warmup = args.warmup if args.warmup is not None else (1 if q else 15)
         args.measure = args.measure if args.measure is not None else (3 if q else 60)
         args.w5_batches = args.w5_batches or (2 if q else 20)
+        args.settle = args.settle if args.settle is not None else (0 if q else 10)
         if q:
             args.w7_scans = 2 if args.w7_scans == 10 else args.w7_scans
             args.no_dropcache = True      # quick runs do not need the sudoers helper
     if not os.path.exists("docker-compose.yml"):
-        sys.exit("Run this from ~/dbenc-paper (docker-compose.yml not found here)")
+        sys.exit("Run this from ~/dbenc-dbms-paper (docker-compose.yml not found here)")
     env = load_env()
     (cmd_prepare if args.cmd == "prepare" else cmd_run)(args, env)
 
