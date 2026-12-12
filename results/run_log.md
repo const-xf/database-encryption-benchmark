@@ -15,3 +15,12 @@
 - 2026-12-08 23:20 [dfe6853] C1 TLS verified: PG and Mongo negotiated TLS 1.3, certificate verified
 - 2026-12-11 17:56 [0d21743] Added shm_size: 1g to postgres service (VACUUM ANALYSE failed on default 64MB /dev/shm); reloaded pg enc 100k
 - 2026-12-11 18:07 [cc26732] Reloaded pg plain enc 1m (earlier load missing VACUUM ANALYSE and loads.csv row); all 16 datasets prepared
+- 2026-12-12 02:20 [25ca8f3] Added disk settle step before each run (W8 outliers all followed write-heavy runs)
+- 2026-12-12 23:19 [052bbb6] keyrot_luks.sh run: passphrase change ~7 s, volume key change ~62-107 s for 4 GB (3 reps)
+- 2026-12-13 01:27 [052bbb6] Pilots completed, 100 coverage runs and 8 runs at 1m with no errors. W1 stable, W8 has isolated slow runs (CV up to about 35%), cause not found
+- 2026-12-12 20:30 [25ca8f3] (Backfilled 2026-12-13) Application-level rewrap vs re-encryt tests passed (100k, 1m, 3 reps)
+
+- 2026-12-12 22:41 [25ca8f3] LUKS key-management tests passed (passphrase change, volume_key change) at (4GB image, 18 reps)
+- 2026-12-12 22:41 [25ca8f3] (Backfilled 2026-12-13) LUKS key-management tests passed (passphrase change, volume_key change) at (4GB image, 18 reps)
+- 2026-12-12 23:05 [1274160] (Backfilled 2026-12-13) TLS certificate rotation tests passed (6 reps)
+- 2026-12-12 23:38 [052bbb6] (Backfilled 2026-12-13) End-to-end quick check passed on the final code)
