@@ -27,7 +27,7 @@
 - 2026-12-13 01:51 [2c1f539] Tagged v1.0-experiments
 - 2026-12-13 02:00 [2c1f539] Power profile: performance, laptop plugged in (same as pilots)
 - 2026-12-13 02:03 [2c1f539] Full run started (v1.0-experiments), 700 runs planned
-- 2026-12-13 18:21 [2c1f539] Full runs finished in 16.25h
+- 2026-12-13 18:21 [2c1f539] Full runs finished in 16.25h, 0 errors (Finished 2026-12-13 18:18)
 - 2026-12-13 18:34 [2c1f539] Scoring fixed: P from common set W1, W3-W6, W8 at 100k 1 client (mean of throughput slowdown and p95 rise, medians over reps); bands unchanged; T from 1m data
 - 2026-12-13 18:35 [2c1f539] K rubric revised: scores routine server-side rotation; C1 K=4 (cert reload without restart); full re-keying times reported, not scored
 - 2026-12-13 18:35 [2c1f539] Weights S35 P25 F20 T10 K10; sensitivity: security-heavy, performance-heavy, equal, band edges shifted

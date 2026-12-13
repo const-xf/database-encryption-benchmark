@@ -1,0 +1,21 @@
+operation,size_gb,rep,seconds,commit,timestamp
+passphrase_change,1,1,10.75,25ca8f3,2026-12-12 21:01:06
+volume_key_change,1,1,18.83,25ca8f3,2026-12-12 21:01:28
+passphrase_change,4,1,11.54,25ca8f3,2026-12-12 21:02:50
+volume_key_change,4,1,85.48,25ca8f3,2026-12-12 21:04:18
+passphrase_change,4,2,12.55,25ca8f3,2026-12-12 21:04:34
+volume_key_change,4,2,64.55,25ca8f3,2026-12-12 21:05:42
+passphrase_change,4,3,12.93,25ca8f3,2026-12-12 21:05:58
+volume_key_change,4,3,87.57,25ca8f3,2026-12-12 21:07:28
+passphrase_change,4,1,7.01,25ca8f3,2026-12-12 22:29:42
+volume_key_change,4,1,63.53,25ca8f3,2026-12-12 22:30:49
+passphrase_change,4,2,10.72,25ca8f3,2026-12-12 22:31:02
+volume_key_change,4,2,70.37,25ca8f3,2026-12-12 22:32:16
+passphrase_change,4,3,10.58,25ca8f3,2026-12-12 22:32:29
+volume_key_change,4,3,76.47,25ca8f3,2026-12-12 22:33:49
+passphrase_change,4,1,7.55,25ca8f3,2026-12-12 22:37:01
+volume_key_change,4,1,64.00,25ca8f3,2026-12-12 22:38:08
+passphrase_change,4,2,9.21,25ca8f3,2026-12-12 22:38:20
+volume_key_change,4,2,62.51,25ca8f3,2026-12-12 22:39:26
+passphrase_change,4,3,9.99,25ca8f3,2026-12-12 22:39:38
+volume_key_change,4,3,103.26,25ca8f3,2026-12-12 22:41:25
