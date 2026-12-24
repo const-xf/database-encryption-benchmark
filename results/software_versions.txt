@@ -1,0 +1,31 @@
+CPU(s):                                  4
+Model name:                              Intel(R) Core(TM) i5-6200U CPU @ 2.30GHz
+CPU(s) scaling MHz:                      46%
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       4.7Gi       7.5Gi       331Mi       3.9Gi        10Gi
+NAME  ROTA MODEL                   SIZE
+loop0    0                        66.8M
+loop1    0                        66.8M
+loop2    0                       777.2M
+loop3    0                       769.2M
+loop4    0                        50.3M
+loop5    0                        32.5M
+sda      0 KINGSTON SA400S37480G 447.1G
+Linux 7.0.0-44-generic
+Description:	Zorin OS 18.1
+Docker version 29.10.1, build c48360f
+Docker Compose version v5.8.0
+3:    image: postgres:16
+16:    image: mongo:7
+OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+cryptsetup 2.7.0 flags: UDEV BLKID KEYRING FIPS KERNEL_CAPI HW_OPAL 
+Python 3.12.3
+cryptography==50.0.2
+Faker==40.63.0
+matplotlib==3.11.2
+numpy==2.5.5
+psutil==7.2.2
+psycopg==3.3.9
+psycopg-binary==3.3.9
+pymongo==4.20.2
+scipy==1.18.1
