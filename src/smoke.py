@@ -5,7 +5,7 @@
     python src/smoke.py --db mongo --variant plain      # also enc, enc_idx
 
 Start only the database you are testing first (docker compose --profile pg|mongo up -d).
-Needs a small dataset, e.g.  python src/datagen.py --n 1000 --out data/users_1k.jsonl
+Needs a small dataset, e.g.  python src/gen_data.py --n 1000 --out data/users_1k.jsonl
 WARNING: drops and recreates the users table / collection in the 'bench' database.
 """
 import argparse
