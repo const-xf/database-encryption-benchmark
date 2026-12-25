@@ -5,7 +5,7 @@
   python src/run_bench.py run     [--quick] [...]    run the matrix, one CSV row per run (resumable)
 
 Both volumes must be mounted (./mount_volumes.sh) and the cache-drop helper
-installed before `run`. DATA_DIR / passwords are read from .env;
+installed before `run`. Passwords are read from .env; DATA_DIR is set per run from VOLUMES;
 """
 import argparse
 import csv
