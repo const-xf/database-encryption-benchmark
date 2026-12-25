@@ -4,7 +4,7 @@
 The same seed and arguments always produce the same file, so every configuration
 and both databases load identical data.
 
-Examples (run from ~/dbenc-dbms-paper with the virtual environment active):
+Examples (run from the repository folder with the virtual environment active):
     python src/gen_data.py --n 1000 --out data/users_1k.jsonl     # quick test
     python src/gen_data.py --n 100000                              # data/users_100000.jsonl
     python src/gen_data.py --n 1000000                             # data/users_1000000.jsonl

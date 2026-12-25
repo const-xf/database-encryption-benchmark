@@ -1,4 +1,4 @@
-"""Smoke test for a database adapter and the codecs (run from ~/dbenc-dbms-paper).
+"""Smoke test for a database adapter and the codecs (run from the repository folder).
 
     set -a; source .env; set +a                  # loads PG_PASSWORD and MONGO_PASSWORD
     python src/smoke.py --db pg    --variant plain      # also enc, enc_idx

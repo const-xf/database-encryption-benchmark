@@ -12,7 +12,7 @@ Design
 * C4 blind index: HMAC-SHA256 tag of normalized field values, keyed via an HKDF
   subkey derived from the DEK.
   
-Usage (run from ~/dbenc-dbms-paper with the virtual environment active):
+Usage (run from the repository folder with the virtual environment active):
     python src/crypto.py init        # creates keys/kek.key and keys/dek.wrapped
 """
 import argparse

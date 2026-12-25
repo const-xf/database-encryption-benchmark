@@ -1,4 +1,4 @@
-"""Tests for crypto.py. Run from ~/dbenc-dbms-paper with the virtual environment active:
+"""Tests for crypto.py. Run from the repository folder with the virtual environment active:
 
     pytest -v src/test_crypto.py
 """

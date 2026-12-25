@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that C1 TLS works. Run from ~/dbenc-dbms-paper with (.venv) active while the TLS container is up.
+"""Check that C1 TLS works. Run from the repository folder with (.venv) active while the TLS container is up.
 
   python src/check_tls.py --db pg
   python src/check_tls.py --db mongo

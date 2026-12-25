@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Experiment runner. Run from ~/dbenc-dbms-paper with (.venv) active.
+"""Experiment runner. Run from the repository folder with (.venv) active.
 
   python src/run_bench.py prepare [--quick]          load the datasets once (resumable)
   python src/run_bench.py run     [--quick] [...]    run the matrix, one CSV row per run (resumable)
@@ -535,7 +535,7 @@ def main():
             args.w7_scans = 2 if args.w7_scans == 10 else args.w7_scans
             args.no_dropcache = True      # quick runs do not need the sudoers helper
     if not os.path.exists("docker-compose.yml"):
-        sys.exit("Run this from ~/dbenc-dbms-paper (docker-compose.yml not found here)")
+        sys.exit("Run this from the repository folder (docker-compose.yml not found here)")
     env = load_env()
     (cmd_prepare if args.cmd == "prepare" else cmd_run)(args, env)
 
